@@ -1,0 +1,29 @@
+{
+  "title": "2.5D — Painterly Skyline Web-Swinging Sandbox",
+  "description": "Swing through a stylized 2.5D painterly Manhattan skyline with custom cel and Ben-Day halftone shaders, 120Hz pendulum web physics, wall-running, and procedural audio.",
+  "image": "/social-card.png",
+  "tags": [
+    "2.5D",
+    "web-swinging",
+    "Three.js",
+    "WebGL",
+    "painterly",
+    "3D game",
+    "skyline",
+    "sandbox"
+  ],
+  "author": "MOD",
+  "robots": "index,follow",
+  "canonical": "/",
+  "structuredData": {
+    "@context": "https://schema.org",
+    "@type": "VideoGame",
+    "name": "2.5D — Painterly Skyline",
+    "description": "A browser-based 2.5D painterly web-swinging 3D city sandbox built with Three.js and custom cel/halftone shaders.",
+    "url": "https://mod.getmach.cloud",
+    "image": "https://mod.getmach.cloud/social-card.png",
+    "applicationCategory": "Game",
+    "operatingSystem": "Web Browser",
+    "playMode": "SinglePlayer"
+  }
+}

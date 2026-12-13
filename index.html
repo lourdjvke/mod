@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>2.5D — Painterly Skyline</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#18152f" />
+  <link rel="icon" href="data:," />
+  <script type="module" crossorigin src="/assets/index-BEulNp2T.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-b7KdrxnG.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="2.5D Painterly Web-Swinging City"></canvas>
+  <canvas id="comic-overlay" aria-hidden="true"></canvas>
+
+  <!-- Minimal Active HUD -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-top-left">
+      <div class="brand-badge">2.5D</div>
+      <div class="pill-group">
+        <span class="pill" id="hud-time-badge">SUNSET</span>
+        <span class="pill" id="hud-step-badge">ON TWOS</span>
+        <span class="pill pill-fps" id="hud-fps">60 FPS</span>
+      </div>
+    </div>
+
+    <div class="hud-top-right">
+      <button id="btn-audio" class="icon-btn" title="Toggle Audio (M)">AUDIO: ON</button>
+      <button id="btn-mood" class="icon-btn" title="Cycle Sky Mood (T)">SKY</button>
+      <button id="btn-menu" class="icon-btn" title="Controls & Quality (Esc)">MENU</button>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="speed-block">
+        <div class="speed-value" id="hud-speed">0</div>
+        <div class="speed-meta">
+          <span class="speed-unit">KM/H</span>
+          <span class="alt-value" id="hud-alt">ALT 0M</span>
+        </div>
+      </div>
+      <div class="state-tag" id="hud-state">ROOFTOP</div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div class="key-hints">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>E</kbd>/<kbd>LMB</kbd> Swing</span>
+        <span><kbd>F</kbd>/<kbd>RMB</kbd> Web-Zip</span>
+        <span><kbd>SPACE</kbd> Jump / Boost</span>
+        <span><kbd>SHIFT</kbd> Sprint / Dive</span>
+        <span><kbd>T</kbd> Sky</span>
+        <span><kbd>V</kbd> On-Twos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Title / Start Overlay -->
+  <div id="intro" class="overlay">
+    <div class="intro-card">
+      <svg class="skyline-svg" viewBox="0 0 320 130" aria-hidden="true">
+        <defs>
+          <linearGradient id="sunGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffe998" />
+            <stop offset="55%" stop-color="#ff8364" />
+            <stop offset="100%" stop-color="#ff4567" />
+          </linearGradient>
+          <pattern id="halftone" width="5" height="5" patternTransform="rotate(28)" patternUnits="userSpaceOnUse">
+            <circle cx="2.5" cy="2.5" r="1.15" fill="#d9384a" />
+          </pattern>
+        </defs>
+        <circle cx="164" cy="58" r="42" fill="url(#sunGrad)" />
+        <circle cx="164" cy="58" r="42" fill="url(#halftone)" opacity="0.28" />
+        <path fill="#18152f" d="M0 130V92h18V66l16-4v36h10V52l14-2v46h9V72h15v26h11V40l14-6 14 6v58h11V64l13-3v37h12V48l16-10 16 10v50h10V70h14v28h11V50l18-3v51h12V75h16v23h14V58l14-4v44h16v32z"/>
+        <g fill="none" stroke="#ffad8e" stroke-width="1.2" opacity="0.65">
+          <path d="M97 40l10-5 10 5m-10-5V20M163 48l12-8 12 8m-12-8V24M38 66h12m8 12h10m140-20h14m22 14h10"/>
+        </g>
+        <rect x="20" y="106" width="280" height="4" rx="2" fill="#8a536e" opacity="0.55" />
+        <rect id="load-bar" x="20" y="106" width="280" height="4" rx="2" fill="#ffcc8d" />
+      </svg>
+
+      <h1 class="intro-title">2.5D</h1>
+      <p class="intro-sub">PAINTERLY SKYLINE &bull; WEB-SWINGING SANDBOX</p>
+
+      <div class="controls-grid">
+        <div><kbd>W A S D</kbd><span>Move / Steer Swing</span></div>
+        <div><kbd>HOLD E</kbd> / <kbd>LMB</kbd><span>Shoot Web &amp; Swing</span></div>
+        <div><kbd>SPACE</kbd><span>Jump / Swing Release Boost</span></div>
+        <div><kbd>F</kbd> / <kbd>RMB</kbd><span>Web-Zip Point Launch</span></div>
+        <div><kbd>SHIFT</kbd><span>Sprint / Wall-Run / Midair Dive</span></div>
+        <div><kbd>MOUSE</kbd><span>Free Camera Look</span></div>
+      </div>
+
+      <div class="intro-actions">
+        <button id="btn-play" class="primary-btn">SWING INTO THE CITY</button>
+      </div>
+      <div id="load-status" class="load-status">Building painterly skyline...</div>
+    </div>
+  </div>
+
+  <!-- Pause / Settings Modal -->
+  <div id="pause-modal" class="overlay hidden">
+    <div class="pause-card">
+      <div class="pause-header">
+        <h2>CONTROLS &amp; ENGINE</h2>
+        <button id="btn-resume" class="primary-btn small">RESUME</button>
+      </div>
+
+      <div class="settings-row">
+        <label>Sky Mood (<kbd>T</kbd>)</label>
+        <div class="seg-group" id="seg-mood">
+          <button data-mood="sunset" class="seg active">Golden Dawn</button>
+          <button data-mood="twilight" class="seg">Neon Dusk</button>
+          <button data-mood="day" class="seg">Crisp Noon</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label>Render Quality</label>
+        <div class="seg-group" id="seg-quality">
+          <button data-q="ultra" class="seg">Ultra</button>
+          <button data-q="high" class="seg active">High</button>
+          <button data-q="perf" class="seg">Max FPS</button>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label>Spider-Verse "On Twos" Character Animation (<kbd>V</kbd>)</label>
+        <button id="btn-toggle-twos" class="seg active">ON (15 FPS Pose / Smooth Cam)</button>
+      </div>
+
+      <div class="settings-row">
+        <label>Comic ActionFX &amp; Speed Lines</label>
+        <button id="btn-toggle-fx" class="seg active">ON</button>
+      </div>
+
+      <div class="settings-row">
+        <label>Procedural Synth &amp; Wind Audio (<kbd>M</kbd>)</label>
+        <button id="btn-toggle-audio" class="seg active">ON</button>
+      </div>
+
+      <div class="settings-row">
+        <label>Respawn on Midtown Spire (<kbd>R</kbd>)</label>
+        <button id="btn-respawn" class="seg">TELEPORT TO SPIRE</button>
+      </div>
+
+      <div class="pause-footer">
+        Click Resume or press <kbd>ESC</kbd> to return to the skyline.
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
